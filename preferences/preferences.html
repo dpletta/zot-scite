@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: -apple-system, sans-serif; font-size: 13px; padding: 16px; }
+    h2 { margin: 0 0 12px 0; font-size: 16px; }
+    .section { margin-bottom: 20px; }
+    .section-title { font-weight: 600; margin-bottom: 6px; }
+    .status { margin: 8px 0; padding: 8px 12px; border-radius: 4px; }
+    .status.logged-in { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+    .status.logged-out { background: #fef7e0; color: #b06000; border: 1px solid #fef7e0; }
+    button { padding: 8px 20px; font-size: 13px; cursor: pointer; border-radius: 4px; margin-right: 8px; }
+    .btn-login { background: #2a7fff; color: white; border: none; }
+    .btn-login:hover { background: #1a6fdf; }
+    .btn-logout { background: #f0f0f0; border: 1px solid #ccc; }
+    .btn-logout:hover { background: #e0e0e0; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .help { color: #666; font-size: 12px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h2>Scite Metadata Fetcher</h2>
+
+  <div class="section">
+    <div class="section-title">Scite Account</div>
+    <div id="login-status" class="status logged-out">Checking login status...</div>
+    <div style="margin-top: 8px;">
+      <button id="btn-login" class="btn-login" onclick="doLogin()">Login with Scite (OAuth)</button>
+      <button id="btn-logout" class="btn-logout" onclick="doLogout()" style="display:none;">Logout</button>
+    </div>
+    <div class="help">
+      OAuth login enables title-based search for items without DOIs and higher rate limits.
+      Items with DOIs work without login via the uncapped /papers endpoint.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Batch Behavior</div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="auto-overwrite" onchange="savePref('auto-overwrite', this.checked)">
+      <label for="auto-overwrite">Auto-overwrite all fields in batch mode (skip conflict dialog)</label>
+    </div>
+    <div class="help">
+      When enabled, batch fetch will silently overwrite all fields with Scite data.
+      When disabled, you'll review conflicts for each item individually.
+    </div>
+  </div>
+
+  <script>
+    // Access the Zotero services
+    const { Zotero } = window.arguments[0] || {};
+
+    function init() {
+      updateLoginStatus();
+      const autoOverwrite = Zotero.Prefs.get("extensions.zotero.zot-scite.autoOverwrite");
+      document.getElementById("auto-overwrite").checked = !!autoOverwrite;
+    }
+
+    function updateLoginStatus() {
+      const loggedIn = Zotero.Prefs.get("extensions.zotero.zot-scite.apiToken");
+      const el = document.getElementById("login-status");
+      const btnLogin = document.getElementById("btn-login");
+      const btnLogout = document.getElementById("btn-logout");
+
+      if (loggedIn) {
+        el.className = "status logged-in";
+        el.textContent = "✓ Logged in to Scite";
+        btnLogin.style.display = "none";
+        btnLogout.style.display = "";
+      } else {
+        el.className = "status logged-out";
+        el.textContent = "Not logged in. DOI-based fetch works without login.";
+        btnLogin.style.display = "";
+        btnLogout.style.display = "none";
+      }
+    }
+
+    async function doLogin() {
+      try {
+        const oauth = window.opener?.ZotScite?.oauthManager;
+        if (!oauth) {
+          alert("OAuth manager not available. Make sure the plugin is loaded.");
+          return;
+        }
+        await oauth.login();
+        updateLoginStatus();
+      } catch (e) {
+        alert("Login failed: " + (e.message || e));
+      }
+    }
+
+    function doLogout() {
+      const oauth = window.opener?.ZotScite?.oauthManager;
+      if (oauth) oauth.logout();
+      updateLoginStatus();
+    }
+
+    function savePref(key, value) {
+      Zotero.Prefs.set("extensions.zotero.zot-scite." + key, value);
+    }
+
+    // Initialize when the page loads
+    window.addEventListener("load", init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 2,
+  "addonID": "zot-scite@davidpletta.dev",
+  "addonName": "Scite Metadata Fetcher",
+  "addonVersion": "0.1.0",
+  "description": "Fetch and merge Scite metadata for Zotero citations",
+  "author": "David Pletta",
+  "homepageURL": "https://github.com/dpletta/zot-scite",
+  "options": {
+    "prefKeys": ["extensions.zotero.zot-scite.apiToken", "extensions.zotero.zot-scite.autoOverwrite"],
+    "defaults": {
+      "extensions.zotero.zot-scite.apiToken": "",
+      "extensions.zotero.zot-scite.autoOverwrite": false
+    }
+  },
+  "scripts": {
+    "bootstrap": "bootstrap.js"
+  },
+  "overlay": {
+    "main": {
+      "items": [
+        {
+          "tag": "menuitem",
+          "id": "zot-scite-context-fetch",
+          "label": "Fetch Scite Metadata",
+          "location": "zotero-itemmenu",
+          "position": "after",
+          "after": "zotero-itemmenu-separator",
+          "command": "Zotero.ZotScite.fetchFromContextMenu"
+        },
+        {
+          "tag": "menuitem",
+          "id": "zot-scite-context-fetch-batch",
+          "label": "Fetch Scite Metadata (Batch)",
+          "location": "zotero-itemmenu",
+          "position": "after",
+          "after": "zot-scite-context-fetch",
+          "command": "Zotero.ZotScite.fetchBatchFromContextMenu"
+        }
+      ]
+    }
+  },
+  "preferences": {
+    "tabs": [
+      {
+        "id": "zot-scite-prefs",
+        "label": "Scite",
+        "html": "preferences/preferences.html"
+      }
+    ]
+  }
+}
